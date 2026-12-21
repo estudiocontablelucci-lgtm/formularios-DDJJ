@@ -886,7 +886,7 @@
         <div id="reveal_impuesto_ext_montos" class="reveal-slot" style="display:none">
           <div class="field">
             <label>Monto de impuesto análogo pagado en el exterior</label>
-            <input type="text" name="impuesto_exterior" placeholder="USD / moneda original">
+            <input type="text" name="impuesto_exterior_monto" placeholder="USD / moneda original">
             <span class="hint">Crédito por impuesto análogo (Art. 1 último párrafo LIG). Adjuntar comprobante de pago si es posible.</span>
           </div>
         </div>
@@ -1365,6 +1365,14 @@ function restaurar() {
   if (!raw) return;
   try {
     const data = JSON.parse(raw);
+    /* Hasta dic 2026 el monto compartía el name del Sí/No y lo pisaba al guardar.
+       Un guardado de entonces trae el monto en impuesto_exterior: se pasa a su
+       campo, y como el cliente lo cargó, la respuesta era Sí. */
+    const ie = data.impuesto_exterior;
+    if (ie && ie !== 'Sí' && ie !== 'No' && data.impuesto_exterior_monto === undefined) {
+      data.impuesto_exterior_monto = ie;
+      data.impuesto_exterior = 'Sí';
+    }
     const form = document.getElementById('mainForm');
     for (const el of form.elements) {
       if (!el.name) continue;
@@ -1595,7 +1603,7 @@ function exportarXLSX() {
       ['tiene_rentas_exterior', 'Tiene rentas del exterior'],
       ['rentas_exterior_detalle', 'Detalle rentas exterior'],
       ['impuesto_exterior', 'Pago impuesto en el exterior'],
-      ['impuesto_exterior', 'Impuesto exterior'],
+      ['impuesto_exterior_monto', 'Impuesto exterior — Monto'],
     ]},
     { title: 'H. Inversiones y cuentas bancarias', fields: [
       ['tiene_inversiones', 'Tiene inversiones'],
